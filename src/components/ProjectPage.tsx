@@ -27,6 +27,15 @@ export function ProjectPage({ app, selectedMonth }: { app: AppProject; selectedM
       </div>
       <ProjectArt id={app.id}/>
     </div>
+    {app.captures && <section className="case-captures" aria-label={'Aperçu de ' + app.name}>
+      {app.captures.map(capture => <figure key={capture.src}>
+        <a href={capture.src} target="_blank" rel="noreferrer" aria-label={'Agrandir : ' + capture.alt}>
+          <img src={capture.src} width={capture.width} height={capture.height} alt={capture.alt} loading="lazy" decoding="async"/>
+        </a>
+        <figcaption>{capture.caption}</figcaption>
+      </figure>)}
+      <p>Écrans reconstitués avec des données fictives.</p>
+    </section>}
     <nav aria-label="Autres projets"><a href="/#realisations">Toutes les réalisations</a>
       <a href={projectPath(next.id)}>Projet suivant · {next.name} →</a></nav>
   </article>

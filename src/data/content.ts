@@ -1,3 +1,14 @@
+import repaDashboard from '../assets/projets/repa-tableau-de-bord.webp'
+import repaRegimes from '../assets/projets/repa-suivi-par-regime.webp'
+
+export interface ProjectCapture {
+  src: string
+  width: number
+  height: number
+  alt: string
+  caption: string
+}
+
 export interface AppProject {
   id: string
   name: string
@@ -8,6 +19,7 @@ export interface AppProject {
   category: string
   url?: string
   github?: string
+  captures?: ProjectCapture[]
 }
 
 export const APPS: AppProject[] = [
@@ -40,6 +52,18 @@ export const APPS: AppProject[] = [
     question: 'Comment repérer une variation des commandes de repas dans une école ?',
     description: 'Le tableau de bord compare les volumes par semaine et par régime. Les équipes peuvent filtrer par école, niveau ou territoire, puis consulter les alertes pour savoir quels sites vérifier.',
     category: 'DATA · ÉDUCATION',
+    captures: [
+      {
+        src: repaDashboard, width: 1900, height: 740,
+        alt: 'Tableau de bord de REPA : sites en alerte, filtres et volumes de repas.',
+        caption: 'Le tableau de bord signale les sites à vérifier et résume les volumes.',
+      },
+      {
+        src: repaRegimes, width: 1900, height: 820,
+        alt: 'Suivi par régime dans REPA : une courbe hebdomadaire pour chaque type de repas.',
+        caption: 'Le suivi par régime compare les commandes semaine après semaine.',
+      },
+    ],
   },
   {
     id: 'oasis',

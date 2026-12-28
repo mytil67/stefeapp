@@ -820,6 +820,11 @@ dialog.contact-form-panel { position:fixed; margin:auto; width:min(560px,94vw); 
 .case-body p { line-height:1.65; margin-block:16px; }
 .case-body a { margin-right:20px; color:var(--portfolio-accent); }
 .case-body .art { height:clamp(200px,22vw,320px); }
+.case-captures { width:min(92%,1150px); margin:auto; display:grid; gap:36px; padding-bottom:clamp(36px,6vw,80px); }
+.case-captures a { display:block; padding:0; }
+.case-captures img { width:100%; height:auto; border-radius:10px; box-shadow:0 0 0 1px rgba(20,15,30,.12),0 14px 40px rgba(20,15,30,.14); }
+.case-captures figcaption { margin-top:12px; font-size:15px; line-height:1.5; }
+.case-captures p { font-size:14px; opacity:.8; }
 .case nav { display:flex; flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--portfolio-muted); padding-block:20px; }
 .demo-link { margin-right:20px; }
 @media(max-width:720px) { .case-body { grid-template-columns:1fr; } }
