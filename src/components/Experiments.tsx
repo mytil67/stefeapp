@@ -6,24 +6,28 @@ type ContentMode = 'files' | 'text'
 
 const STEPS: {
   id: StepId
+  shortLabel: string
   label: string
   title: string
   text: string
 }[] = [
   {
     id: 'send',
+    shortLabel: '01 · Envoyer',
     label: '01 · Envoyer (Fichiers ou Texte)',
     title: 'Glissez un fichier ou collez un snippet',
     text: 'Choisissez entre le mode Fichiers (accent bleu, jusqu’à 25 Mo, multi-fichiers) ou le mode Texte façon pastebin chiffré (accent orange). Une passphrase robuste de 24 caractères est générée automatiquement.',
   },
   {
     id: 'code',
+    shortLabel: '02 · Code 6 car.',
     label: '02 · Code court & QR Code',
     title: 'Un code à 6 caractères, rien d’autre',
     text: 'Le chiffrement AES-256-GCM (PBKDF2 · 600 000 itérations SHA-256) s’exécute dans votre navigateur. Vous obtenez un code court (ex. AB3K7P), un QR code à scanner et un jeton de révocation immédiate.',
   },
   {
     id: 'receive',
+    shortLabel: '03 · Recevoir & CLI',
     label: '03 · Recevoir & CLI',
     title: 'Déchiffré à l’arrivée, supprimé aussitôt',
     text: 'Sur l’autre machine — via nodrive.cc ou en terminal avec npx nodrive-cli — les noms de fichiers restent masqués tant que la preuve de mot de passe (verifier) n’est pas validée. Dès le téléchargement terminé, le blob est détruit.',
@@ -81,6 +85,22 @@ export const Experiments = () => {
             Envoyez fichiers, commandes ou bouts de code d’une machine à une autre.<br />
             <strong>Un code. Un mot de passe. C’est tout.</strong>
           </p>
+        </div>
+
+        {/* Mobile-first segmented step bar (visible on tablet/mobile so users switch steps without scrolling) */}
+        <div className="nodrive-mobile-tabs" role="tablist" aria-label="Étapes NoDrive">
+          {STEPS.map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              role="tab"
+              aria-selected={activeStep === step.id}
+              className={activeStep === step.id ? 'is-active' : ''}
+              onClick={() => setActiveStep(step.id)}
+            >
+              {step.shortLabel}
+            </button>
+          ))}
         </div>
 
         <div

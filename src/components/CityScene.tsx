@@ -110,6 +110,7 @@ export const CityScene = ({ selectedMonth }: CitySceneProps) => {
         <motion.img
           key={activeCityscape}
           className="cityscape-image"
+          fetchPriority="high"
           src={activeCityscape}
           alt=""
           aria-hidden="true"

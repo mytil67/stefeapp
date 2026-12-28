@@ -39,7 +39,7 @@ export const AmbiencePicker = ({ currentMonth, selectedMonth, onSelect }: Ambien
         onClick={() => setOpen((value) => !value)}
       >
         <Sparkles aria-hidden="true" />
-        <span>{selected.shortLabel}</span>
+        <span>Décor · {selected.shortLabel}</span>
       </button>
       {open && (
         <div className="ambience-panel" id="ambience-archive" role="dialog" aria-label="Archives des ambiances saisonnières">
@@ -54,15 +54,15 @@ export const AmbiencePicker = ({ currentMonth, selectedMonth, onSelect }: Ambien
               </button>
             )}
           </div>
-          <div className="ambience-grid" role="listbox" aria-label="Choisir un mois">
+          <div className="ambience-grid" role="group" aria-label="Choisir un mois">
             {AMBIENCES.map((ambience) => (
               <button
                 type="button"
                 key={ambience.month}
-                role="option"
-                aria-selected={selectedMonth === ambience.month}
+                
+                aria-pressed={selectedMonth === ambience.month}
                 className={selectedMonth === ambience.month ? 'is-active' : ''}
-                onClick={() => onSelect(ambience.month)}
+                onClick={() => { onSelect(ambience.month); setOpen(false); controlRef.current?.querySelector('button')?.focus() }}
               >
                 <span>{ambience.shortLabel}</span>
                 <small>{ambience.label}</small>

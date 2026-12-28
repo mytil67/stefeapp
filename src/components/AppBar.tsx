@@ -1,6 +1,7 @@
+import { ProjectArt } from './ProjectArt'
 import { useState } from 'react'
 import { ArrowUpRight, Layers } from 'lucide-react'
-import { APPS } from '../data/content'
+import { APPS, projectPath } from '../data/content'
 import { useAllScreenshots } from '../hooks/useScreenshots'
 
 interface AppBarProps { selectedId: string | null; onSelect: (id: string) => void }
@@ -15,7 +16,7 @@ const filters = [
 type Filter = typeof filters[number]['id']
 const groupOf = (id: string): Filter => {
   if (['bauhaus', 'studio'].includes(id)) return 'creative'
-  if (['nodrive', 'voxcloud'].includes(id)) return 'apps'
+  if (['nodrive', 'voxcloud', 'flippy'].includes(id)) return 'apps'
   return 'tools'
 }
 const orderedProjects = [...APPS].sort((a, b) => {
@@ -41,21 +42,26 @@ export const AppBar = ({ selectedId, onSelect }: AppBarProps) => {
       {visibleProjects.map((app) => {
         const featured = app.id === 'nodrive' || app.id === 'bauhaus'
         const thumb = screenshotMap[app.id]?.[0]?.thumbnail
-        return <button
+        return <a
           key={app.id}
-          type="button"
+          href={projectPath(app.id)}
           className={`project-card${featured ? ' project-card--featured' : ''}${selectedId === app.id ? ' is-selected' : ''}${thumb ? ' has-screenshot' : ''}`}
           data-project={app.id}
-          onClick={() => onSelect(app.id)}
+          onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+            event.preventDefault()
+            onSelect(app.id)
+          }}
           aria-label={`Découvrir ${app.name} : ${app.tagline}`}
         >
           {thumb && <span className="project-card__thumb"><img src={thumb} alt="" aria-hidden="true" /></span>}
           <span className="project-card__top"><span>{app.category}</span><ArrowUpRight aria-hidden="true" /></span>
+          {!thumb && <ProjectArt id={app.id} />}
           <span className="project-card__name">{app.name}<span aria-hidden="true">.</span></span>
           <span className="project-card__tagline">{app.tagline}</span>
-          <span className="project-card__description">{app.description}</span>
+          <span className="project-card__description">{app.summary}</span>
           <span className="project-card__footer"><span>{featured ? 'À la une' : filters.find((item) => item.id === groupOf(app.id))?.label}</span><span>Voir le projet <ArrowUpRight aria-hidden="true" /></span></span>
-        </button>
+        </a>
       })}
     </div>
     <p className="project-gallery__note"><Layers aria-hidden="true" /> Du premier croquis à l’outil qui tourne : chaque projet explore une facette de mon travail.</p>

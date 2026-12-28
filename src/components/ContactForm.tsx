@@ -1,244 +1,116 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Check, Loader2, Mail, Send, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Turnstile } from './Turnstile'
+import { Mail, Send, X } from 'lucide-react'
 
-interface ContactFormProps {
-  open: boolean
-  onClose: () => void
-}
+interface ContactFormProps { open: boolean; onClose: () => void }
 
-const REASONS = [
-  { value: '', label: 'Pourquoi me contacter ?' },
-  { value: 'projet', label: 'J\'ai un projet à te proposer' },
-  { value: 'collab', label: 'Envie de collaborer ensemble' },
-  { value: 'question', label: 'Une question sur un de tes projets' },
-  { value: 'freelance', label: 'Mission freelance / prestation' },
-  { value: 'feedback', label: 'Un retour ou un compliment' },
-  { value: 'autre', label: 'Autre chose' },
-] as const
-
-// ── Interactive captcha: pick the right icon among decoys ──
-const CAPTCHA_ICONS = ['◆', '●', '▲', '■', '★', '⬟'] as const
-function generateChallenge() {
-  const targetIndex = Math.floor(Math.random() * CAPTCHA_ICONS.length)
-  const target = CAPTCHA_ICONS[targetIndex]
-  // Shuffle icons
-  const shuffled = [...CAPTCHA_ICONS].sort(() => Math.random() - 0.5)
-  return { target, icons: shuffled }
-}
-
-const LABELS: Record<string, string> = {
-  '◆': 'le losange',
-  '●': 'le cercle',
-  '▲': 'le triangle',
-  '■': 'le carré',
-  '★': 'l\'étoile',
-  '⬟': 'l\'hexagone',
-}
-
-type FormState = 'idle' | 'sending' | 'sent' | 'error'
-
-export const ContactForm = ({ open, onClose }: ContactFormProps) => {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [reason, setReason] = useState('')
-  const [message, setMessage] = useState('')
-  const [honeypot, setHoneypot] = useState('')
-  const [captchaPassed, setCaptchaPassed] = useState(false)
-  const [captchaError, setCaptchaError] = useState(false)
-  const [formState, setFormState] = useState<FormState>('idle')
-  const openedAt = useRef(0)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-
-  const challenge = useMemo(() => generateChallenge(), [open])
+export function ContactForm({ open, onClose }: ContactFormProps) {
+  const panel = useRef<HTMLDialogElement>(null)
+  const [mode, setMode] = useState<'loading' | 'offline' | 'draft' | 'send'>('loading')
+  const [token, setToken] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const [recipient, setRecipient] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
   useEffect(() => {
-    if (open) {
-      openedAt.current = Date.now()
-      setCaptchaPassed(false)
-      setCaptchaError(false)
-      setFormState('idle')
-      document.body.classList.add('dialog-open')
-      closeRef.current?.focus()
+    const dialog = panel.current!
+    if (!open) return
+    dialog.showModal()
+    document.body.classList.add('dialog-open')
+    const controller = new AbortController()
+    setMode('loading')
+    setRecipient('')
+    fetch('/api/contact', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) })
+      .then(r => r.json()).then(data => {
+        if (!controller.signal.aborted) setMode(!data.protected || location.hostname !== 'stefe.app'
+          ? 'offline' : data.available ? 'send' : 'draft')
+      })
+      .catch(() => { if (!controller.signal.aborted) setMode('offline') })
+    return () => {
+      controller.abort()
+      dialog.close()
+      document.body.classList.remove('dialog-open')
     }
-    return () => { document.body.classList.remove('dialog-open') }
   }, [open])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  const handleCaptchaClick = useCallback((icon: string) => {
-    if (icon === challenge.target) {
-      setCaptchaPassed(true)
-      setCaptchaError(false)
-    } else {
-      setCaptchaError(true)
-      setTimeout(() => setCaptchaError(false), 1200)
-    }
-  }, [challenge.target])
-
-  const canSubmit = name.trim() && email.trim() && reason && message.trim() && captchaPassed && !honeypot
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!canSubmit) return
-
-    // Anti-bot: form must be open > 3s
-    if (Date.now() - openedAt.current < 3000) return
-
-    setFormState('sending')
-
-    // Send via mailto as fallback (works without backend)
-    const subject = encodeURIComponent(`[stefe.app] ${REASONS.find((r) => r.value === reason)?.label ?? reason}`)
-    const body = encodeURIComponent(`Nom : ${name}\nEmail : ${email}\nRaison : ${REASONS.find((r) => r.value === reason)?.label}\n\n${message}`)
-    window.location.href = `mailto:stefe@stefe.app?subject=${subject}&body=${body}`
-
-    setFormState('sent')
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!token || status === 'sending' || (mode !== 'send' && mode !== 'draft')) return
+    const form = event.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    const draft = mode === 'draft'
+    const payload = draft ? { website: data.website, token, draft } : { ...data, token, draft }
+    setStatus('sending')
+    try {
+      const result = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(20000),
+      })
+      if (!result.ok) throw new Error()
+      const response = await result.json()
+      if (draft && response.recipient) {
+        setRecipient(response.recipient)
+        setStatus('idle')
+        const body = data.message + '\n\n' + data.name + ' · ' + data.email
+        location.href = 'mailto:' + response.recipient + '?subject=Portfolio&body=' + encodeURIComponent(body)
+        return
+      }
+      if (!response.sent) throw new Error()
+      form.reset()
+      setStatus('sent')
+      panel.current?.querySelector('button')?.focus()
+    } catch { setStatus('error') }
+    finally { setToken(''); setAttempt(n => n + 1) }
   }
 
-  const resetForm = () => {
-    setName('')
-    setEmail('')
-    setReason('')
-    setMessage('')
-    setFormState('idle')
-    setCaptchaPassed(false)
-  }
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="contact-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-        >
-          <motion.div
-            ref={panelRef}
-            className="contact-form-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contact-form-title"
-            initial={{ y: 60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          >
-            <button ref={closeRef} className="contact-form__close" onClick={onClose} aria-label="Fermer">
-              <X />
-            </button>
-
-            <div className="contact-form__header">
-              <Mail aria-hidden="true" />
-              <h3 id="contact-form-title">On en parle ?</h3>
-              <p>Dis-moi ce qui t'amène — je réponds vite, promis.</p>
-            </div>
-
-            {formState === 'sent' ? (
-              <div className="contact-form__success">
-                <div className="contact-form__success-icon"><Check /></div>
-                <strong>C'est parti !</strong>
-                <p>Ton client mail s'est ouvert avec le message pré-rempli. Envoie-le et je te réponds rapidement.</p>
-                <div className="contact-form__success-actions">
-                  <button type="button" onClick={() => { resetForm(); onClose() }}>Fermer</button>
-                  <button type="button" onClick={resetForm}>Nouveau message</button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="contact-form__body" noValidate>
-                {/* Honeypot */}
-                <input
-                  type="text"
-                  name="website"
-                  value={honeypot}
-                  onChange={(e) => setHoneypot(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="contact-form__hp"
-                />
-
-                <div className="contact-form__row">
-                  <label className="contact-form__field">
-                    <span>Ton nom</span>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Marie Dupont" required />
-                  </label>
-                  <label className="contact-form__field">
-                    <span>Ton email</span>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="marie@exemple.fr" required />
-                  </label>
-                </div>
-
-                <label className="contact-form__field">
-                  <span>Pourquoi tu me contactes ?</span>
-                  <select value={reason} onChange={(e) => setReason(e.target.value)} required>
-                    {REASONS.map((r) => (
-                      <option key={r.value} value={r.value} disabled={!r.value}>{r.label}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="contact-form__field">
-                  <span>Ton message</span>
-                  <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Raconte-moi ton projet, ta question, ton idée..." rows={5} required />
-                </label>
-
-                {/* Interactive captcha */}
-                <div className="contact-captcha" role="group" aria-label="Vérification anti-robot">
-                  {captchaPassed ? (
-                    <div className="contact-captcha__done">
-                      <Check aria-hidden="true" /> Vérifié — tu n'es pas un robot
-                    </div>
-                  ) : (
-                    <>
-                      <p className="contact-captcha__prompt">
-                        Clique sur <strong>{LABELS[challenge.target]}</strong> pour prouver que tu es humain·e
-                      </p>
-                      <div className="contact-captcha__grid">
-                        {challenge.icons.map((icon) => (
-                          <button
-                            key={icon}
-                            type="button"
-                            className={`contact-captcha__btn ${captchaError ? 'is-shake' : ''}`}
-                            onClick={() => handleCaptchaClick(icon)}
-                            aria-label={LABELS[icon]}
-                          >
-                            {icon}
-                          </button>
-                        ))}
-                      </div>
-                      {captchaError && <p className="contact-captcha__error">Pas celui-là — réessaie !</p>}
-                    </>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="contact-form__submit"
-                  disabled={!canSubmit || formState === 'sending'}
-                >
-                  {formState === 'sending' ? (
-                    <><Loader2 className="contact-spin" aria-hidden="true" /> Envoi en cours...</>
-                  ) : (
-                    <><Send aria-hidden="true" /> Envoyer le message</>
-                  )}
-                </button>
-
-                <p className="contact-form__footer">
-                  <a href="mailto:stefe@stefe.app">stefe@stefe.app</a> · Je réponds sous 48h en général <ArrowUpRight aria-hidden="true" />
-                </p>
-              </form>
-            )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  return <dialog ref={panel} className="contact-form-panel" aria-labelledby="contact-title"
+    onKeyDown={event => {
+      if (event.key !== 'Tab') return
+      const targets = event.currentTarget.querySelectorAll<HTMLElement>(
+        'button:enabled, input:not([tabindex="-1"]), textarea, iframe, a[href]'
+      )
+      const first = targets[0]
+      const last = targets[targets.length - 1]
+      if (event.shiftKey ? event.target === first : event.target === last) {
+        event.preventDefault()
+        const next = event.shiftKey ? last : first
+        next.focus()
+      }
+    }}
+    onCancel={onClose} onClick={e => {
+      const box = e.currentTarget.getBoundingClientRect()
+      if (e.target === e.currentTarget && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) onClose()
+    }}>
+    <button className="contact-form__close" onClick={onClose} aria-label="Fermer"><X /></button>
+    <div className="contact-form__header">
+      <Mail aria-hidden="true" />
+      <h3 id="contact-title">On en parle ?</h3>
+      <p>Un projet, une question ou une idée à partager ?</p>
+    </div>
+    {status === 'sent' ? <div className="contact-form__success">
+      <p role="status">Merci ! Ton message a été envoyé.</p>
+      <button onClick={() => setStatus('idle')}>Nouveau message</button>
+    </div> : <form onSubmit={submit} className="contact-form__body">
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="contact-form__hp" />
+      <div className="contact-form__row">
+        <label className="contact-form__field"><span>Ton nom</span>
+          <input name="name" autoComplete="name" maxLength={100} required />
+        </label>
+        <label className="contact-form__field"><span>Ton e-mail</span>
+          <input name="email" type="email" autoComplete="email" maxLength={254} required />
+        </label>
+      </div>
+      <label className="contact-form__field"><span>Ton message</span>
+        <textarea name="message" rows={5} maxLength={4000} required />
+      </label>
+      {mode === 'offline' && <p role="alert">Vérification indisponible. Réessaie sur <a href="https://stefe.app/">stefe.app</a> ou contacte-moi sur <a href="https://www.linkedin.com/in/stephanie-martinot-tellier-b046004b/">LinkedIn</a>.</p>}
+      {open && (mode === 'draft' || mode === 'send') && <Turnstile key={attempt} onToken={setToken} />}
+      {mode === 'draft' && <p>Ta messagerie ouvrira un brouillon. Il faudra encore l’envoyer.</p>}
+      {status === 'error' && <p role="alert">Opération non confirmée. Vérifie la connexion et réessaie.</p>}
+      <button className="contact-form__submit" disabled={!token || status === 'sending'}>
+        <Send aria-hidden="true" />{status === 'sending' ? 'Vérification…' : mode === 'send' ? 'Envoyer le message' : 'Ouvrir ma messagerie'}
+      </button>
+      {recipient && <p className="contact-form__footer">Si le brouillon ne s’ouvre pas, écris à <a href={'mailto:' + recipient}>{recipient}</a>.</p>}
+    </form>}
+  </dialog>
 }

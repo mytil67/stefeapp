@@ -1,7 +1,8 @@
+import { ProjectArt } from './ProjectArt'
 import { KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, X } from 'lucide-react'
-import { APPS } from '../data/content'
+import { APPS, projectPath } from '../data/content'
 import { useScreenshots } from '../hooks/useScreenshots'
 import { ScreenshotGallery } from './ScreenshotGallery'
 
@@ -47,29 +48,23 @@ export const AppDetail = ({ selectedId, onClose }: AppDetailProps) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-title"
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 0.35 }}
-        onDragEnd={(_, info) => {
-          if (info.offset.y > 110 || info.velocity.y > 500) onClose()
-        }}
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 260, damping: 28 }}
       >
-        <div className="detail-sheet-handle" aria-hidden="true" />
+
         <button ref={closeRef} className="detail-close" onClick={onClose} aria-label="Fermer"><X /></button>
         <div className="detail-titlebar"><span>Dans les coulisses du projet</span><span>PORTFOLIO · PROJET {String(projectIndex).padStart(2, '0')}</span></div>
         <div className="detail-code">RÉALISATION · {app.id.toUpperCase()}</div>
-        {screenshots.length > 0 && <ScreenshotGallery screenshots={screenshots} />}
+
         <div className="detail-layout">
           <div>
             <span className="detail-category">{app.tagline}</span>
             <h3 id="detail-title">{app.name}</h3>
           </div>
           <div className="detail-copy">
-            <span className="detail-ready">Le projet</span>
+            <h4>{app.question}</h4>
             <p>{app.description}</p>
             {(app.url || app.github) && (
               <div className="detail-actions">
@@ -79,6 +74,10 @@ export const AppDetail = ({ selectedId, onClose }: AppDetailProps) => {
             )}
           </div>
         </div>
+        {screenshots.length ? <ScreenshotGallery screenshots={screenshots} /> :
+          <figure className="detail-art"><ProjectArt id={app.id} /><figcaption>Illustration du projet</figcaption></figure>}
+        <a className="demo-link" href={projectPath(app.id)}>Fiche complète de {app.name} →</a>
+        {app.id === 'nodrive' && <a className="demo-link" href="#experiences" onClick={onClose}>Voir la démonstration ↓</a>}
       </motion.article>
     </motion.div>
   )}</AnimatePresence>

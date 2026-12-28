@@ -1,0 +1,8 @@
+.claude/
+.codex/
+.agents/
+.env*
+docs/
+design-qa.md
+dist/
+src/*.test.mjs
