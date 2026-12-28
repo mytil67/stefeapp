@@ -30,6 +30,12 @@ test('contact - validation, transport and confirmation', async t => {
   const sent = JSON.parse(send.mock.calls[1].arguments[1].body)
   assert.equal(sent.reply_to, valid.email)
   assert.deepEqual(sent.to, ['stefe@stefe.app'])
+  assert.match(sent.text, /Page : inconnue/)
+  const lastText = () => JSON.parse(send.mock.calls.at(-1).arguments[1].body).text
+  await run({ ...valid, page: '/projets/repa' })
+  assert.match(lastText(), /Page : \/projets\/repa\n/)
+  await run({ ...valid, page: '/x\nBcc: a@b.fr' })
+  assert.match(lastText(), /Page : inconnue/)
   verification = { ...verification, hostname: 'autre.example' }
   assert.equal((await run(valid)).code, 403)
   verification = { ...verification, hostname: 'stefe.app' }

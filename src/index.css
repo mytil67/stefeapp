@@ -394,6 +394,9 @@ a { text-decoration: none; }
 .contact-meta { padding-top: 21px; display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.12); color: #766f80; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
 .contact-meta nav { display: flex; gap: 24px; }
 .contact-meta a:hover { color: #fff; }
+.stats-choice { position: relative; z-index: 1; margin-top: 18px; color: #a79fb2; font-size: 12px; line-height: 1.6; }
+.stats-choice button { margin-left: 6px; text-decoration: underline; cursor: pointer; }
+.stats-choice button:hover { color: #fff; }
 
 @media (max-width: 900px) {
   .detail-layout { grid-template-columns: 1fr; gap: 36px; margin-top: 50px; }

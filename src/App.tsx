@@ -7,6 +7,7 @@ import { AppDetail } from './components/AppDetail'
 import { Contact } from './components/Contact'
 import { ContactForm } from './components/ContactForm'
 import { AMBIENCES } from './data/ambiences'
+import { countView } from './analytics'
 
 import { APPS, projectPath } from './data/content'
 import { ProjectPage } from './components/ProjectPage'
@@ -29,7 +30,14 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
   }, [])
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const ambience = AMBIENCES[selectedMonth]
-  const openContact = useCallback(() => setShowContact(true), [])
+  const openContact = useCallback(() => {
+    setShowContact(true)
+    countView('/contact/ouvert')
+  }, [])
+  const openApp = useCallback((id: string) => {
+    setSelectedApp(id)
+    countView(projectPath(id))
+  }, [])
 
   return (
     <div className="site-shell" data-month={selectedMonth} data-season={ambience.season}>
@@ -50,7 +58,7 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
             <h2 id="work-title">Mes réalisations</h2>
             <p className="projects-intro">Des repas scolaires au suivi de 800 iPads, je développe des outils pour les équipes de terrain.</p>
           </div>
-          <AppBar selectedId={selectedApp} onSelect={setSelectedApp} />
+          <AppBar selectedId={selectedApp} onSelect={openApp} />
         </section>
         </>}
         <Contact onOpenContact={openContact} />

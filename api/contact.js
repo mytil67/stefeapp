@@ -6,7 +6,7 @@ export default async function contact(req, res) {
   if (req.method === 'GET') return res.json({ available: Boolean(key), protected: Boolean(secret) })
   if (req.method !== 'POST') return res.status(405).end()
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') return res.status(415).end()
-  const { name, email, message, website, token, draft } = req.body ?? {}
+  const { name, email, message, website, token, draft, page } = req.body ?? {}
   if (website) return res.status(400).end()
   if (typeof token !== 'string' || !token.trim() || token.length > 2048) return res.status(403).end()
   if (!secret) return res.status(503).end()
@@ -30,6 +30,7 @@ export default async function contact(req, res) {
   } catch {
     return res.status(503).end()
   }
+  const origin = typeof page === 'string' && /^\/(projets\/[a-z0-9-]{1,40})?$/.test(page) ? page : 'inconnue'
   if (draft) return res.json({ recipient: 'stefe@stefe.app' })
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -40,7 +41,7 @@ export default async function contact(req, res) {
         from: process.env.CONTACT_FROM || 'Stefe <contact@stefe.app>',
         to: ['stefe@stefe.app'], reply_to: email,
         subject: 'Contact depuis le portfolio Stefe',
-        text: name + ' <' + email + '>\n\n' + message,
+        text: name + ' <' + email + '>\nPage : ' + origin + '\n\n' + message,
       }),
     })
     if (response.ok && (await response.json()).id) return res.json({ sent: true })
