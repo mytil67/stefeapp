@@ -1,4 +1,4 @@
-import { Plane, ArrowRight, Check, FileText, LockKeyhole, MessagesSquare, School, Tablet, Users, Utensils } from 'lucide-react'
+import { Plane, ArrowRight, Building2, Check, FileText, LockKeyhole, MessagesSquare, School, Tablet, Users, Utensils } from 'lucide-react'
 
 const designs = {
   repa: [Utensils, 'Repas par semaine', '#1854ac', '#cee4ff'],
@@ -6,6 +6,7 @@ const designs = {
   zapi: [Tablet, '800 iPads', '#523b92', '#e3d6ff'],
   codec: [Users, 'Conseils d’école', '#923829', '#ffcfad'],
   qrcode: [MessagesSquare, 'Questions suivies', '#275e7c', '#bdebf4'],
+  copro: [Building2, 'Charges de l’immeuble', '#1b6b62', '#c5ebe5'],
 } as const
 
 export function ProjectArt({ id }: { id: string }) {
@@ -16,7 +17,7 @@ export function ProjectArt({ id }: { id: string }) {
       <span className="mini-panel"><b><Icon />{title}</b>
         {id === 'codec' || id === 'qrcode'
           ? <span className="mini-list">{[75,55,85].map(w => <i key={w} style={{width:w+'%'}}><Check /></i>)}</span>
-          : <span className="bars">{(id === 'repa' ? [40,74,85,58,96,72,48] : id === 'zapi' ? [50,70,42,63,92,55] : [30,39,65,56,79,98]).map(h => <i key={h} style={{height:h+'%'}} />)}</span>}
+          : <span className="bars">{(id === 'repa' ? [40,74,85,58,96,72,48] : id === 'zapi' ? [50,70,42,63,92,55] : id === 'copro' ? [62,80,54,71] : [30,39,65,56,79,98]).map(h => <i key={h} style={{height:h+'%'}} />)}</span>}
       </span>
     </span>
   }

@@ -21,7 +21,6 @@ export function ProjectPage({ app, selectedMonth }: { app: AppProject; selectedM
         <h2>{app.question}</h2>
         <p>{app.description}</p>
         {app.id === 'flippy' && <p>En mode station radar, une tablette fait défiler les vols en direct puis les passages récents. Sélectionner un appareil met le défilement en pause pour lire son billet.</p>}
-        {app.id === 'nodrive' && <a href="/#experiences">Voir la démonstration</a>}
         {app.url && <a href={app.url}>Découvrir {app.name} <ArrowUpRight size={17}/></a>}
         {app.github && <a href={app.github}>Code source sur GitHub <ArrowUpRight size={17}/></a>}
       </div>

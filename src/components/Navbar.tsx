@@ -29,7 +29,6 @@ export const Navbar = ({ theme, onToggleTheme, currentMonth, selectedMonth, onSe
         </a>
         <nav className="topbar-right" aria-label="Navigation principale">
           <a href="/#realisations" className="topbar-link">Projets</a>
-          <a href="/#experiences" className="topbar-link">Démo</a>
           <button type="button" className="topbar-link" onClick={onOpenContact}>Contact</button>
           <AmbiencePicker currentMonth={currentMonth} selectedMonth={selectedMonth} onSelect={onSelectMonth} />
           <button onClick={onToggleTheme} aria-label="Basculer le thème" className="theme-toggle">

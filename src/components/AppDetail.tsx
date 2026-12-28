@@ -77,7 +77,6 @@ export const AppDetail = ({ selectedId, onClose }: AppDetailProps) => {
         {screenshots.length ? <ScreenshotGallery screenshots={screenshots} /> :
           <figure className="detail-art"><ProjectArt id={app.id} /><figcaption>Illustration du projet</figcaption></figure>}
         <a className="demo-link" href={projectPath(app.id)}>Fiche complète de {app.name} →</a>
-        {app.id === 'nodrive' && <a className="demo-link" href="#experiences" onClick={onClose}>Voir la démonstration ↓</a>}
       </motion.article>
     </motion.div>
   )}</AnimatePresence>

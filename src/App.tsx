@@ -5,7 +5,6 @@ import { Hero } from './components/Hero'
 import { AppBar } from './components/AppBar'
 import { AppDetail } from './components/AppDetail'
 import { Contact } from './components/Contact'
-import { Experiments } from './components/Experiments'
 import { ContactForm } from './components/ContactForm'
 import { AMBIENCES } from './data/ambiences'
 
@@ -53,7 +52,6 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
           </div>
           <AppBar selectedId={selectedApp} onSelect={setSelectedApp} />
         </section>
-        <Experiments />
         </>}
         <Contact onOpenContact={openContact} />
       </main>

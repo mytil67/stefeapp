@@ -111,6 +111,15 @@ export const APPS: AppProject[] = [
     category: 'SUIVI · TRANSPARENCE',
   },
   {
+    id: 'copro',
+    name: 'COPRO',
+    tagline: 'Gestion de copropriété',
+    summary: 'Suivre les charges, les versements et les documents d’une copropriété.',
+    question: 'Comment donner à chacun une vue claire des comptes de l’immeuble ?',
+    description: 'Le syndic bénévole suit les factures, les opérations bancaires et les assemblées. Chaque propriétaire retrouve ses versements, sa part des charges et les documents communs, avec un accès limité à ses propres lots. La connexion se fait par un code reçu par e-mail.',
+    category: 'GESTION · COPROPRIÉTÉ',
+  },
+  {
     id: 'voxcloud',
     name: 'VOX',
     tagline: 'Plateforme chorales',
