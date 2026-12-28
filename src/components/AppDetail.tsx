@@ -5,10 +5,11 @@ import { ArrowUpRight, X } from 'lucide-react'
 import { APPS, projectPath } from '../data/content'
 import { useScreenshots } from '../hooks/useScreenshots'
 import { ScreenshotGallery } from './ScreenshotGallery'
+import { Invitation } from './Invitation'
 
-interface AppDetailProps { selectedId: string | null; onClose: () => void }
+interface AppDetailProps { selectedId: string | null; onClose: () => void; onOpenContact: (origin: string) => void }
 
-export const AppDetail = ({ selectedId, onClose }: AppDetailProps) => {
+export const AppDetail = ({ selectedId, onClose, onOpenContact }: AppDetailProps) => {
   const app = APPS.find((item) => item.id === selectedId)
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -77,6 +78,7 @@ export const AppDetail = ({ selectedId, onClose }: AppDetailProps) => {
         {screenshots.length ? <ScreenshotGallery screenshots={screenshots} /> :
           <figure className="detail-art"><ProjectArt id={app.id} /><figcaption>Illustration du projet</figcaption></figure>}
         <a className="demo-link" href={projectPath(app.id)}>Fiche complète de {app.name} →</a>
+        <Invitation app={app} onOpenContact={onOpenContact} />
       </motion.article>
     </motion.div>
   )}</AnimatePresence>

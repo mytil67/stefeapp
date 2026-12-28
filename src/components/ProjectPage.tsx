@@ -2,8 +2,9 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { APPS, projectPath, type AppProject } from '../data/content'
 import { ProjectArt } from './ProjectArt'
 import { CityScene } from './CityScene'
+import { Invitation } from './Invitation'
 
-export function ProjectPage({ app, selectedMonth }: { app: AppProject; selectedMonth: number }) {
+export function ProjectPage({ app, selectedMonth, onOpenContact }: { app: AppProject; selectedMonth: number; onOpenContact: (origin: string) => void }) {
   const index = APPS.indexOf(app)
   const next = APPS[(index + 1) % APPS.length]
   return <article className="case">
@@ -35,6 +36,7 @@ export function ProjectPage({ app, selectedMonth }: { app: AppProject; selectedM
       </figure>)}
       <p>Écrans reconstitués avec des données fictives.</p>
     </section>}
+    <Invitation app={app} onOpenContact={onOpenContact} />
     <nav aria-label="Autres projets"><a href="/#realisations">Toutes les réalisations</a>
       <a href={projectPath(next.id)}>Projet suivant · {next.name} →</a></nav>
   </article>

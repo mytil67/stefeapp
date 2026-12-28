@@ -722,6 +722,15 @@ dialog.contact-form-panel { position:fixed; margin:auto; width:min(560px,94vw); 
 .case-captures img { width:100%; height:auto; border-radius:10px; box-shadow:0 0 0 1px rgba(20,15,30,.12),0 14px 40px rgba(20,15,30,.14); }
 .case-captures figcaption { margin-top:12px; font-size:15px; line-height:1.5; }
 .case-captures p { font-size:14px; opacity:.8; }
+.invitation { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:26px 30px; border-radius:14px; background:#241a38; color:#fff4e7; }
+.case .invitation { width:min(92%,1150px); margin:0 auto clamp(36px,5vw,64px); }
+.detail-panel .invitation { margin-top:26px; }
+.invitation h3 { font-size:24px; letter-spacing:-.03em; line-height:1.2; }
+.invitation p { margin-top:8px; font-size:15px; line-height:1.55; color:#d5c9d9; }
+.invitation button { flex:none; display:inline-flex; align-items:center; gap:8px; padding:14px 22px; border-radius:999px; background:var(--amber); color:#17121f; font-size:14px; font-weight:800; cursor:pointer; transition:filter .2s; }
+.invitation button:hover { filter:brightness(1.08); }
+.invitation button svg { width:16px; height:16px; }
+@media(max-width:620px) { .invitation { flex-direction:column; align-items:flex-start; padding:22px; } }
 .case nav { display:flex; flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--portfolio-muted); padding-block:20px; }
 .demo-link { margin-right:20px; }
 @media(max-width:720px) { .case-body { grid-template-columns:1fr; } }

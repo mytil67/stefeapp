@@ -3,9 +3,9 @@ import { Turnstile } from './Turnstile'
 import { countView } from '../analytics'
 import { Mail, Send, X } from 'lucide-react'
 
-interface ContactFormProps { open: boolean; onClose: () => void }
+interface ContactFormProps { origin: string; open: boolean; onClose: () => void }
 
-export function ContactForm({ open, onClose }: ContactFormProps) {
+export function ContactForm({ origin, open, onClose }: ContactFormProps) {
   const panel = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<'loading' | 'offline' | 'draft' | 'send'>('loading')
   const [token, setToken] = useState('')
@@ -40,7 +40,7 @@ export function ContactForm({ open, onClose }: ContactFormProps) {
     const form = event.currentTarget
     const data = Object.fromEntries(new FormData(form))
     const draft = mode === 'draft'
-    const payload = draft ? { website: data.website, token, draft } : { ...data, page: location.pathname, token, draft }
+    const payload = draft ? { website: data.website, token, draft } : { ...data, page: origin, token, draft }
     setStatus('sending')
     try {
       const result = await fetch('/api/contact', {

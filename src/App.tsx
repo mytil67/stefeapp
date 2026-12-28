@@ -22,6 +22,7 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
   const { theme, toggle } = useTheme()
   const [selectedApp, setSelectedApp] = useState<string | null>(null)
   const [showContact, setShowContact] = useState(false)
+  const [contactOrigin, setContactOrigin] = useState(path)
   const [currentMonth, setCurrentMonth] = useState(initialMonth)
   useEffect(() => {
     const month = new Date().getMonth()
@@ -31,9 +32,15 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
   const [selectedMonth, setSelectedMonth] = useState(currentMonth)
   const ambience = AMBIENCES[selectedMonth]
   const openContact = useCallback(() => {
+    setContactOrigin(path)
     setShowContact(true)
     countView('/contact/ouvert')
-  }, [])
+  }, [path])
+  const openContactFrom = useCallback((id: string) => {
+    openContact()
+    setContactOrigin(projectPath(id))
+    setSelectedApp(null)
+  }, [openContact])
   const openApp = useCallback((id: string) => {
     setSelectedApp(id)
     countView(projectPath(id))
@@ -50,7 +57,7 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
         onOpenContact={openContact}
       />
       <main>
-        {project ? <ProjectPage app={project} selectedMonth={selectedMonth} /> : <>
+        {project ? <ProjectPage app={project} selectedMonth={selectedMonth} onOpenContact={openContactFrom} /> : <>
         <Hero selectedMonth={selectedMonth} onOpenContact={openContact} />
         <section className="departures-section" id="realisations" aria-labelledby="work-title">
           <div className="departures-heading">
@@ -63,9 +70,9 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
         </>}
         <Contact onOpenContact={openContact} />
       </main>
-      <AppDetail selectedId={selectedApp} onClose={() => setSelectedApp(null)} />
+      <AppDetail selectedId={selectedApp} onClose={() => setSelectedApp(null)} onOpenContact={openContactFrom} />
       {EditPanel && !import.meta.env.SSR && location.search === '?captures' && <Suspense fallback={null}><EditPanel /></Suspense>}
-      <ContactForm open={showContact} onClose={() => setShowContact(false)} />
+      <ContactForm origin={contactOrigin} open={showContact} onClose={() => setShowContact(false)} />
     </div>
   )
 }
