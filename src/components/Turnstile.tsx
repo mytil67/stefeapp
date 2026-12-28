@@ -11,7 +11,7 @@ function loadWidget() {
     const script = document.createElement('script')
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
     script.async = true
-    script.onload = () => resolve((window as Window & { turnstile: Widget }).turnstile)
+    script.onload = () => resolve((window as unknown as { turnstile: Widget }).turnstile)
     script.onerror = () => {
       loading = undefined
       script.remove()

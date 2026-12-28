@@ -3,6 +3,7 @@ import { ImagePlus, LogOut, Trash2, Pencil } from 'lucide-react'
 import { APPS } from '../data/content'
 import { useScreenshots, type Screenshot } from '../hooks/useScreenshots'
 import { BlurCanvas } from './BlurCanvas'
+import './EditPanel.css'
 
 export const EditPanel = () => {
   const [selectedProject, setSelectedProject] = useState(APPS[0].id)

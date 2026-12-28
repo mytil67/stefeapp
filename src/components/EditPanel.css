@@ -1,0 +1,58 @@
+/* ─── Edit panel ─── */
+.edit-panel { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; background: var(--board); color: #fff8ed; overflow-y: auto; }
+.edit-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; border-bottom: 1px solid var(--line); }
+.edit-panel__header h3 { font-family: Anton, Impact, sans-serif; font-size: 22px; letter-spacing: .04em; }
+.edit-panel__logout { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.edit-panel__logout:hover { background: rgba(255,255,255,.14); }
+.edit-panel__projects { display: flex; gap: 6px; padding: 16px 28px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.edit-project-tab { padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: rgba(255,255,255,.06); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.edit-project-tab.is-active { background: #0d7377; color: #fff; }
+.edit-panel__upload { display: flex; align-items: center; gap: 16px; padding: 20px 28px; }
+.edit-upload-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; background: var(--amber); color: var(--night); font-weight: 700; font-size: 13px; cursor: pointer; transition: filter .2s; }
+.edit-upload-btn:hover { filter: brightness(1.08); }
+.edit-hint { font-size: 13px; color: var(--muted); }
+.edit-panel__grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 20px 28px; align-content: start; }
+.edit-panel__grid.is-dragover { outline: 2px dashed var(--amber); outline-offset: -8px; border-radius: 12px; }
+.edit-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 20px; color: var(--muted); text-align: center; }
+.edit-empty svg { width: 48px; height: 48px; opacity: .4; }
+.edit-thumb { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 16/10; background: var(--board-raised); }
+.edit-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.edit-thumb__actions { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: flex-end; gap: 6px; padding: 8px; background: linear-gradient(transparent, rgba(0,0,0,.7)); opacity: 0; transition: opacity .25s; }
+.edit-thumb:hover .edit-thumb__actions { opacity: 1; }
+.edit-thumb__actions button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.15); color: #fff; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s; }
+.edit-thumb__actions button:hover { background: rgba(255,255,255,.28); }
+.edit-thumb__actions svg { width: 16px; height: 16px; }
+
+/* ─── Blur editor ─── */
+.blur-editor { position: fixed; inset: 0; z-index: 210; display: flex; flex-direction: column; background: var(--night); }
+.blur-toolbar { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--board-raised); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.blur-toolbar__group { display: flex; align-items: center; gap: 8px; }
+.blur-toolbar__actions { margin-left: auto; display: flex; gap: 8px; }
+.blur-tool { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; background: rgba(255,255,255,.06); color: #fff8ed; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.blur-tool:hover { background: rgba(255,255,255,.12); }
+.blur-tool.is-active { background: #0d7377; }
+.blur-tool svg { width: 16px; height: 16px; }
+.blur-tool__icon { font-size: 14px; }
+.blur-brush-size { display: flex; align-items: center; gap: 8px; color: #fff8ed; font-size: 12px; font-weight: 600; }
+.blur-brush-size input[type="range"] { width: 100px; accent-color: #0d7377; }
+.blur-zoom-label { font-size: 12px; font-weight: 700; color: var(--amber); min-width: 40px; text-align: center; }
+.blur-btn { padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s; display: flex; align-items: center; gap: 6px; }
+.blur-btn--cancel { background: rgba(255,255,255,.08); color: #fff; }
+.blur-btn--cancel:hover { background: rgba(255,255,255,.14); }
+.blur-btn--save { background: #0d7377; color: #fff; }
+.blur-btn--save:hover { background: #0a5e61; }
+.blur-btn svg { width: 16px; height: 16px; }
+.blur-canvas-wrap { flex: 1; overflow: auto; padding: 20px; display: flex; align-items: flex-start; justify-content: center; }
+.blur-canvas { border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.1); max-width: none; }
+
+/* ─── Responsive: edit panel + blur editor ─── */
+@media (max-width: 620px) {
+  .edit-panel__header { padding: 16px 18px; }
+  .edit-panel__projects { padding: 12px 18px; gap: 4px; }
+  .edit-panel__upload { padding: 16px 18px; flex-wrap: wrap; }
+  .edit-panel__grid { padding: 16px 18px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .blur-toolbar { padding: 10px 12px; gap: 10px; }
+  .blur-toolbar__group { flex-wrap: wrap; }
+  .blur-brush-size input[type="range"] { width: 70px; }
+  .blur-canvas-wrap { padding: 10px; }
+}

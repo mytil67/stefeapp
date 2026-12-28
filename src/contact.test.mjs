@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import contact from '../api/contact.js'
 
 test('contact - validation, transport and confirmation', async t => {
-  const valid = { name: 'Test', email: 'test@example.org', message: 'Bonjour' }
+  const valid = { name: 'Test', email: 'test@example.org', message: 'Bonjour', token: 'jeton', draft: false }
   const run = async (body, method = 'POST') => {
     const res = {
       code: 200, setHeader() {}, status(code) { this.code = code; return this },
@@ -12,19 +12,28 @@ test('contact - validation, transport and confirmation', async t => {
     await contact({ method, headers: { 'content-type': 'application/json' }, body }, res)
     return res
   }
-  const send = t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'mock' }))
+  let verification = { success: true, hostname: 'stefe.app', action: 'contact' }
+  const send = t.mock.method(globalThis, 'fetch', async url => Response.json(
+    String(url).includes('siteverify') ? verification : { id: 'mock' }))
   delete process.env.RESEND_API_KEY
+  delete process.env.TURNSTILE_SECRET_KEY
   assert.equal((await run({}, 'GET')).value.available, false)
   assert.equal((await run(valid)).code, 503)
   process.env.RESEND_API_KEY = 'test'
+  process.env.TURNSTILE_SECRET_KEY = 'test'
+  assert.equal((await run({ ...valid, token: '' })).code, 403)
   for (const bad of [{ email: 'bad' }, { message: ' ' }, { website: 'bot' }, { message: 'x'.repeat(4001) }]) {
     assert.equal((await run({ ...valid, ...bad })).code, 400)
   }
   assert.equal(send.mock.callCount(), 0)
   assert.equal((await run(valid)).value.sent, true)
-  const sent = JSON.parse(send.mock.calls[0].arguments[1].body)
+  const sent = JSON.parse(send.mock.calls[1].arguments[1].body)
   assert.equal(sent.reply_to, valid.email)
   assert.deepEqual(sent.to, ['stefe@stefe.app'])
-  send.mock.mockImplementation(async () => new Response(null, { status: 403 }))
+  verification = { ...verification, hostname: 'autre.example' }
+  assert.equal((await run(valid)).code, 403)
+  verification = { ...verification, hostname: 'stefe.app' }
+  send.mock.mockImplementation(async url => String(url).includes('siteverify')
+    ? Response.json(verification) : new Response(null, { status: 403 }))
   assert.equal((await run(valid)).code, 502)
 })

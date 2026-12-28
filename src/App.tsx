@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useTheme } from './hooks/useTheme'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
@@ -6,12 +6,16 @@ import { AppBar } from './components/AppBar'
 import { AppDetail } from './components/AppDetail'
 import { Contact } from './components/Contact'
 import { Experiments } from './components/Experiments'
-import { EditPanel } from './components/EditPanel'
 import { ContactForm } from './components/ContactForm'
 import { AMBIENCES } from './data/ambiences'
 
 import { APPS, projectPath } from './data/content'
 import { ProjectPage } from './components/ProjectPage'
+
+// Outil local : absent du site publié.
+const EditPanel = import.meta.env.DEV
+  ? lazy(() => import('./components/EditPanel').then(m => ({ default: m.EditPanel })))
+  : null
 
 export default function App({ path, initialMonth }: { path: string; initialMonth: number }) {
   const project = APPS.find(app => projectPath(app.id) === path)
@@ -54,7 +58,7 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
         <Contact onOpenContact={openContact} />
       </main>
       <AppDetail selectedId={selectedApp} onClose={() => setSelectedApp(null)} />
-      {import.meta.env.DEV && !import.meta.env.SSR && location.search === '?captures' && <EditPanel />}
+      {EditPanel && !import.meta.env.SSR && location.search === '?captures' && <Suspense fallback={null}><EditPanel /></Suspense>}
       <ContactForm open={showContact} onClose={() => setShowContact(false)} />
     </div>
   )
