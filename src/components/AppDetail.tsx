@@ -63,6 +63,8 @@ export const AppDetail = ({ selectedId, onClose, onOpenContact }: AppDetailProps
           <div>
             <span className="detail-category">{app.tagline}</span>
             <h3 id="detail-title">{app.name}</h3>
+            {screenshots.length ? <ScreenshotGallery screenshots={screenshots} /> :
+              <div className="detail-art"><ProjectArt id={app.id} /></div>}
           </div>
           <div className="detail-copy">
             <h4>{app.question}</h4>
@@ -73,11 +75,9 @@ export const AppDetail = ({ selectedId, onClose, onOpenContact }: AppDetailProps
                 {app.github && <a href={app.github} target="_blank" rel="noreferrer" className="detail-link--secondary">Code source GitHub <ArrowUpRight /></a>}
               </div>
             )}
+            <p><a className="demo-link" href={projectPath(app.id)}>Fiche complète de {app.name} →</a></p>
           </div>
         </div>
-        {screenshots.length ? <ScreenshotGallery screenshots={screenshots} /> :
-          <figure className="detail-art"><ProjectArt id={app.id} /><figcaption>Illustration du projet</figcaption></figure>}
-        <a className="demo-link" href={projectPath(app.id)}>Fiche complète de {app.name} →</a>
         <Invitation app={app} onOpenContact={onOpenContact} />
       </motion.article>
     </motion.div>
