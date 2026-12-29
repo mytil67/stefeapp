@@ -15,7 +15,8 @@ const month = new Date().getUTCMonth()
 const htmlEscape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const person = {
   '@type': 'Person', '@id': origin + '/#stefe', name: 'Stefe',
-  jobTitle: 'Développeuse web et responsable informatique', url: origin + '/',
+  jobTitle: 'Responsable informatique et développeuse d’applications métier', url: origin + '/',
+  knowsAbout: ['Analyse des besoins métier', 'Analyse de données', 'Tableaux de bord analytiques', 'Visualisation de données', 'Automatisation du reporting', 'Développement web'],
   homeLocation: { '@type': 'City', name: 'Strasbourg' },
   sameAs: ['https://www.linkedin.com/in/stephanie-martinot-tellier-b046004b/', 'https://github.com/mytil67'],
 }
