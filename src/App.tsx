@@ -59,11 +59,23 @@ export default function App({ path, initialMonth }: { path: string; initialMonth
       <main>
         {project ? <ProjectPage app={project} selectedMonth={selectedMonth} onOpenContact={openContactFrom} /> : <>
         <Hero selectedMonth={selectedMonth} onOpenContact={openContact} />
+        <section className="expertise-section" aria-labelledby="expertise-title">
+          <div className="expertise-heading">
+            <h2 id="expertise-title">Du besoin métier à l’outil de pilotage.</h2>
+            <p>Près de 30 ans d’expérience informatique, de l’industrie aux collectivités territoriales. Mon approche : comprendre les usages, valoriser les données existantes et concevoir des outils réellement utiles au quotidien.</p>
+          </div>
+          <div className="expertise-grid">
+            <article><h3>Comprendre</h3><p>Analyser les besoins, les processus et les difficultés du terrain pour définir les bons indicateurs.</p></article>
+            <article><h3>Structurer</h3><p>Fiabiliser et croiser les fichiers Excel, PDF, CSV, API et bases de données. Automatiser les tâches répétitives.</p></article>
+            <article><h3>Valoriser</h3><p>Transformer les chiffres en tableaux de bord, visualisations, alertes et rapports d’aide à la décision.</p></article>
+            <article><h3>Concrétiser</h3><p>Développer des applications métier adaptées aux usages, accessibles et agréables à utiliser.</p></article>
+          </div>
+        </section>
         <section className="departures-section" id="realisations" aria-labelledby="work-title">
           <div className="departures-heading">
-            <p className="departures-kicker">DESIGN, DÉVELOPPEMENT & EXPÉRIMENTATIONS</p>
+            <p className="departures-kicker">DONNÉES, OUTILS MÉTIER & CRÉATION</p>
             <h2 id="work-title">Mes réalisations</h2>
-            <p className="projects-intro">Des repas scolaires au suivi de 800 iPads, je développe des outils pour les équipes de terrain.</p>
+            <p className="projects-intro">Des repas scolaires au suivi de 800 iPads : découvrez comment je transforme les données en outils de pilotage, tout en conciliant design et simplicité d’usage.</p>
           </div>
           <AppBar selectedId={selectedApp} onSelect={openApp} />
         </section>

@@ -745,3 +745,14 @@ dialog.contact-form-panel { position:fixed; margin:auto; width:min(560px,94vw); 
 .case nav { display:flex; flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--portfolio-muted); padding-block:20px; }
 @media(max-width:720px) { .case-body { grid-template-columns:1fr; } }
 @media(max-width:620px) { .case { padding-top:64px; } .case .portfolio-hero { padding-block:20px 100px; } }
+
+/* Expertise métier — dans la continuité du portfolio */
+.expertise-section { padding: clamp(36px, 5vw, 72px) clamp(20px, 4vw, 72px); background: var(--portfolio-paper); color: var(--portfolio-ink); }
+.expertise-heading { width: min(1440px, 100%); margin: 0 auto 28px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px 56px; align-items: end; }
+.expertise-heading h2 { font-size: clamp(30px, 4vw, 54px); line-height: 1.05; letter-spacing: -.05em; }
+.expertise-heading p, .expertise-grid p { color: var(--portfolio-muted); font-size: 15px; line-height: 1.6; }
+.expertise-grid { width: min(1440px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.expertise-grid article { border-top: 2px solid var(--portfolio-accent); padding: 18px 0 0; }
+.expertise-grid h3 { font-size: 21px; margin-bottom: 8px; letter-spacing: -.025em; }
+@media (max-width: 900px) { .expertise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .expertise-heading { grid-template-columns: 1fr; gap: 14px; } .expertise-grid { grid-template-columns: 1fr; gap: 24px; } }

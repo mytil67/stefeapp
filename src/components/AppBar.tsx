@@ -20,7 +20,7 @@ const groupOf = (id: string): Filter => {
   return 'tools'
 }
 const orderedProjects = [...APPS].sort((a, b) => {
-  const rank = (id: string) => id === 'nodrive' ? 0 : id === 'bauhaus' ? 1 : 2
+  const rank = (id: string) => id === 'repa' ? 0 : id === 'zapi' ? 1 : id === 'credi' ? 2 : 3
   return rank(a.id) - rank(b.id)
 })
 
@@ -40,7 +40,7 @@ export const AppBar = ({ selectedId, onSelect }: AppBarProps) => {
     </div>
     <div className="project-grid" id="project-grid">
       {visibleProjects.map((app) => {
-        const featured = app.id === 'nodrive' || app.id === 'bauhaus'
+        const featured = app.id === 'repa' || app.id === 'zapi'
         const thumb = screenshotMap[app.id]?.[0]?.thumbnail
         return <a
           key={app.id}
