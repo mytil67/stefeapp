@@ -1,16 +1,15 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { APPS, projectPath, type AppProject } from '../data/content'
 import { ProjectArt } from './ProjectArt'
 import { CityScene } from './CityScene'
 import { Invitation } from './Invitation'
 
 export function ProjectPage({ app, selectedMonth, onOpenContact }: { app: AppProject; selectedMonth: number; onOpenContact: (origin: string) => void }) {
-  const index = APPS.indexOf(app)
-  const next = APPS[(index + 1) % APPS.length]
+  const related = app.related.map(id => APPS.find(project => project.id === id)).filter((project): project is AppProject => project !== undefined)
   return <article className="case">
     <header className="portfolio-hero">
       <div className="portfolio-copy">
-        <a href="/#realisations"><ArrowLeft size={16}/> Tous les projets</a>
+        <nav className="case-breadcrumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">{app.name}</span></nav>
         <h1>{app.name}<span>{app.tagline}</span></h1>
         <p className="portfolio-description">{app.summary}</p>
       </div>
@@ -37,7 +36,16 @@ export function ProjectPage({ app, selectedMonth, onOpenContact }: { app: AppPro
       <p>Écrans reconstitués avec des données fictives.</p>
     </section>}
     <Invitation app={app} onOpenContact={onOpenContact} />
-    <nav aria-label="Autres projets"><a href="/#realisations">Toutes les réalisations</a>
-      <a href={projectPath(next.id)}>Projet suivant · {next.name} →</a></nav>
+    <section className="case-related" aria-labelledby="related-title">
+      <h2 id="related-title">Projets associés</h2>
+      <div className="case-related__grid">
+        {related.map(project => <a key={project.id} href={projectPath(project.id)}>
+          <span><strong>{project.name}</strong> · {project.seoTitle}</span>
+          <p>{project.summary}</p>
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </a>)}
+      </div>
+      <a href="/#realisations">Toutes les réalisations <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </section>
   </article>
 }
