@@ -20,6 +20,11 @@ const person = {
   homeLocation: { '@type': 'City', name: 'Strasbourg' },
   sameAs: ['https://www.linkedin.com/in/stephanie-martinot-tellier-b046004b/', 'https://github.com/mytil67'],
 }
+const site = { '@type': 'WebSite', '@id': origin + '/#website', url: origin + '/', name: 'Stefe', inLanguage: 'fr-FR', publisher: { '@id': person['@id'] } }
+const ids = new Set(APPS.map(project => project.id))
+for (const project of APPS) {
+  if (!project.seoTitle || !project.seoDescription || !project.related.length || project.related.some(id => !ids.has(id) || id === project.id)) throw Error('Invalid project SEO data: ' + project.id)
+}
 await mkdir('dist/projets', { recursive: true })
 await access('dist' + shareImage)
 const urls = []
@@ -27,8 +32,8 @@ for (const project of [null, ...APPS]) {
   const path = project ? projectPath(project.id) : '/'
   const url = origin + path
   urls.push(url)
-  const title = project ? project.name + ' – ' + project.tagline + ' | Stefe' : template.match(/<title>(.*?)<\/title>/)[1]
-  const description = project ? project.summary : template.match(/<meta name="description" content="([^"]+)"/)[1]
+  const title = project ? project.name + ' – ' + project.seoTitle + ' | Stefe' : template.match(/<title>(.*?)<\/title>/)[1]
+  const description = project ? project.seoDescription : template.match(/<meta name="description" content="([^"]+)"/)[1]
   const mainEntity = project ? {
     '@type': 'CreativeWork', name: project.name, description, url, inLanguage: 'fr',
     creator: { '@id': person['@id'] }, ...(project.url && { sameAs: project.url }),
@@ -39,8 +44,13 @@ for (const project of [null, ...APPS]) {
     })),
   }
   const graph = { '@context': 'https://schema.org', '@graph': [
-    person, { '@type': project ? 'WebPage' : 'CollectionPage', url, name: title,
-      description, inLanguage: 'fr-FR', author: { '@id': person['@id'] }, mainEntity },
+    person, site, { '@type': project ? 'WebPage' : 'CollectionPage', url, name: title,
+      description, inLanguage: 'fr-FR', author: { '@id': person['@id'] }, isPartOf: { '@id': site['@id'] }, mainEntity,
+      ...(project && { breadcrumb: { '@id': url + '#breadcrumb' } }) },
+    ...(project ? [{ '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: origin + '/' },
+      { '@type': 'ListItem', position: 2, name: project.name, item: url },
+    ] }] : []),
   ]}
   const meta = [
     '<title>'+htmlEscape(title)+'</title>',
