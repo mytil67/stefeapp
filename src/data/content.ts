@@ -13,6 +13,9 @@ export interface AppProject {
   id: string
   name: string
   tagline: string
+  seoTitle: string
+  seoDescription: string
+  related: string[]
   description: string
   summary: string
   question: string
@@ -26,6 +29,9 @@ export interface AppProject {
 export const APPS: AppProject[] = [
   {
     id: 'nodrive',
+    seoTitle: "Transfert de fichiers chiffré sans compte",
+    seoDescription: "Partager temporairement des fichiers et du texte, avec chiffrement de bout en bout et suppression après le premier téléchargement.",
+    related: ["studio","copro"],
     name: 'NODRIVE',
     tagline: 'Transfert chiffré éphémère',
     summary: 'Partager un fichier ou du texte avec un code temporaire, sans créer de compte.',
@@ -38,6 +44,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'flippy',
+    seoTitle: "Radar aérien en direct autour de Strasbourg",
+    seoDescription: "Visualiser les vols autour de Strasbourg sur une carte interactive, consulter leur trajectoire et collectionner les avions observés.",
+    related: ["zapi","studio"],
     name: 'FLIPPY',
     tagline: 'Radar aérien autour de Strasbourg',
     category: 'AVIATION · CARTOGRAPHIE',
@@ -49,6 +58,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'repa',
+    seoTitle: "Tableau de bord de restauration scolaire",
+    seoDescription: "Analyser les commandes de repas scolaires, comparer les volumes par semaine et par régime et repérer les écarts par école.",
+    related: ["credi","oasis","zapi"],
     name: 'REPA',
     tagline: 'Tableau de bord des repas scolaires',
     summary: 'Analyser les volumes de repas scolaires, suivre les tendances et repérer les écarts par établissement.',
@@ -71,6 +83,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'oasis',
+    seoTitle: "Pilotage des inscriptions scolaires",
+    seoDescription: "Analyser les inscriptions par année, secteur et établissement et suivre les demandes de dérogation avec un tableau de bord.",
+    related: ["repa","zapi","codec"],
     name: 'OASIS',
     tagline: 'Inscriptions scolaires',
     summary: 'Comparer les inscriptions et suivre les demandes de dérogation.',
@@ -81,6 +96,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'zapi',
+    seoTitle: "Tableau de bord de parc iPad scolaire",
+    seoDescription: "Suivre un parc de 800 iPads dans les écoles, comparer leur répartition par établissement et visualiser les statistiques du parc.",
+    related: ["oasis","repa","credi"],
     name: 'ZAPI',
     tagline: 'Suivi de 800 iPads',
     summary: 'Tableau de bord de suivi d’un parc de 800 iPads répartis dans les écoles.',
@@ -91,6 +109,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'credi',
+    seoTitle: "Extraction automatique de données PDF",
+    seoDescription: "Automatiser la lecture des bons de commande PDF et synchroniser les données de restauration scolaire avec le tableau de bord REPA.",
+    related: ["repa","zapi","oasis"],
     name: 'CREDI',
     tagline: 'Lecture PDF auto',
     summary: 'Automatiser l’extraction des commandes PDF et alimenter le tableau de bord REPA.',
@@ -101,6 +122,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'codec',
+    seoTitle: "Gestion des conseils d’école",
+    seoDescription: "Organiser les conseils d’école, centraliser les participants et les documents de travail et retrouver les comptes rendus.",
+    related: ["qrcode","oasis","voxcloud"],
     name: 'CODEC',
     tagline: 'Conseils d\u2019école',
     summary: 'Préparer les réunions et retrouver les comptes rendus.',
@@ -111,6 +135,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'qrcode',
+    seoTitle: "Suivi des questions des conseils d’école",
+    seoDescription: "Associer les questions des conseils d’école à leurs réponses et retrouver l’historique des échanges dans un outil de suivi.",
+    related: ["codec","oasis"],
     name: 'QRCODE',
     tagline: 'Questions-réponses',
     summary: 'Garder une trace des échanges des conseils d’école.',
@@ -121,6 +148,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'copro',
+    seoTitle: "Logiciel de gestion de copropriété",
+    seoDescription: "Suivre les charges, les factures, les versements et les documents d’une copropriété avec un espace adapté aux copropriétaires.",
+    related: ["repa","nodrive","voxcloud"],
     name: 'COPRO',
     tagline: 'Gestion de copropriété',
     summary: 'Suivre les charges, les versements et les documents d’une copropriété.',
@@ -131,6 +161,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'voxcloud',
+    seoTitle: "Application de gestion de chorale",
+    seoDescription: "Centraliser les partitions, les répétitions et les échanges des choristes dans une plateforme dédiée à la vie du collectif.",
+    related: ["codec","copro","studio"],
     name: 'VOX',
     tagline: 'Plateforme chorales',
     summary: 'Réunir les partitions et les dates de répétition pour les choristes.',
@@ -142,6 +175,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'bauhaus',
+    seoTitle: "Outil de création graphique Bauhaus",
+    seoDescription: "Explorer la composition graphique à partir de formes simples, de couleurs franches, de contrastes et de rythmes visuels.",
+    related: ["studio","flippy"],
     name: 'BAUHAUS',
     tagline: 'Design créatif',
     summary: 'Composer avec les formes simples et les couleurs franches.',
@@ -153,6 +189,9 @@ export const APPS: AppProject[] = [
   },
   {
     id: 'studio',
+    seoTitle: "Laboratoire de prototypage web",
+    seoDescription: "Explorer des idées techniques et graphiques à travers des prototypes web avant de les intégrer à un projet.",
+    related: ["bauhaus","nodrive","flippy"],
     name: 'STUDIO',
     tagline: 'Labo technique',
     summary: 'Tester de nouvelles idées dans des prototypes.',
